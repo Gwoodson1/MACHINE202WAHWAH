@@ -6,7 +6,7 @@ constexpr int MIN_PULSE_US = 900;     // Stock lower bound (~ -60 deg)
 constexpr int CENTER_PULSE_US = 1500; // Neutral center (0 deg)
 constexpr int MAX_PULSE_US = 2100;    // Stock upper bound (~ +60 deg)
 
-constexpr int JOG_STEP_US = 50;                // Pulse change per 'a'/'d' keypress
+constexpr int JOG_STEP_US = 10;                // Pulse change per 'a'/'d' keypress
 constexpr unsigned long SLEW_INTERVAL_MS = 10; // Update period for smooth motion
 constexpr int SLEW_RATE_US = 15;               // Max microseconds moved per interval
 
@@ -49,17 +49,46 @@ void handleSerialInput() {
   }
 }
 
+// void updateServoMotion(unsigned long now) {
+//   if (now - lastSlewTime >= SLEW_INTERVAL_MS) {
+//     lastSlewTime = now;
+
+//     if (currentPulseUs < targetPulseUs) {
+//       currentPulseUs = min(currentPulseUs + SLEW_RATE_US, targetPulseUs);
+//       d645mw.writeMicroseconds(currentPulseUs);
+//     } else if (currentPulseUs > targetPulseUs) {
+//       currentPulseUs = max(currentPulseUs - SLEW_RATE_US, targetPulseUs);
+//       d645mw.writeMicroseconds(currentPulseUs);
+//     }
+//   }
+// }
+
 void updateServoMotion(unsigned long now) {
   if (now - lastSlewTime >= SLEW_INTERVAL_MS) {
     lastSlewTime = now;
 
-    if (currentPulseUs < targetPulseUs) {
-      currentPulseUs = min(currentPulseUs + SLEW_RATE_US, targetPulseUs);
-      d645mw.writeMicroseconds(currentPulseUs);
-    } else if (currentPulseUs > targetPulseUs) {
-      currentPulseUs = max(currentPulseUs - SLEW_RATE_US, targetPulseUs);
-      d645mw.writeMicroseconds(currentPulseUs);
+    if (currentPulseUs == targetPulseUs) {
+      return;
     }
+
+    if (currentPulseUs < targetPulseUs) {
+      currentPulseUs = min(
+        currentPulseUs + SLEW_RATE_US,
+        targetPulseUs
+      );
+    } else {
+      currentPulseUs = max(
+        currentPulseUs - SLEW_RATE_US,
+        targetPulseUs
+      );
+    }
+
+    d645mw.writeMicroseconds(currentPulseUs);
+
+    Serial.print("Current: ");
+    Serial.print(currentPulseUs);
+    Serial.print(" | Target: ");
+    Serial.println(targetPulseUs);
   }
 }
 
@@ -68,30 +97,29 @@ void setup() {
   Serial.begin(115200);
 
   d645mw.attach(SERVO_PIN, MIN_PULSE_US, MAX_PULSE_US);
-  d645mw.writeMicroseconds(CENTER_PULSE_US);
+  d645mw.writeMicroseconds(MAX_PULSE_US);
   delay(1000);
 }
 
-/*void loop() {
+void loop() {
   handleSerialInput();
   updateServoMotion(millis());
 }
-*/
 
-void loop() {
-  Serial.println("Moving to MIN (900 us)");
-  d645mw.writeMicroseconds(MIN_PULSE_US);
-  delay(2000);
+// void loop() {
+//   Serial.println("Moving to MIN (900 us)");
+//   d645mw.writeMicroseconds(MIN_PULSE_US);
+//   delay(2000);
 
-  Serial.println("Moving to CENTER (1500 us)");
-  d645mw.writeMicroseconds(CENTER_PULSE_US);
-  delay(2000);
+//   Serial.println("Moving to CENTER (1500 us)");
+//   d645mw.writeMicroseconds(CENTER_PULSE_US);
+//   delay(2000);
 
-  Serial.println("Moving to MAX (2100 us)");
-  d645mw.writeMicroseconds(MAX_PULSE_US);
-  delay(2000);
+//   Serial.println("Moving to MAX (2100 us)");
+//   d645mw.writeMicroseconds(MAX_PULSE_US);
+//   delay(2000);
 
-  Serial.println("Moving to CENTER (1500 us)");
-  d645mw.writeMicroseconds(CENTER_PULSE_US);
-  delay(2000);
-}
+//   Serial.println("Moving to CENTER (1500 us)");
+//   d645mw.writeMicroseconds(CENTER_PULSE_US);
+//   delay(2000);
+// }
