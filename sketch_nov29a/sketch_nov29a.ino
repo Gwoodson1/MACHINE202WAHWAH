@@ -2,15 +2,20 @@
 #include <Servo.h>
 
 constexpr uint8_t SERVO_PIN = 9;
-constexpr int MIN_PULSE_US = 900;     // Stock lower bound (~ -60 deg)
-constexpr int CENTER_PULSE_US = 1500; // Neutral center (0 deg)
-constexpr int MAX_PULSE_US = 2100;    // Stock upper bound (~ +60 deg)
+constexpr uint8_t LIFT_TOP = 5;
+constexpr uint8_t LIFT_BOTTOM = 7;
 
-constexpr int JOG_STEP_US = 10;                // Pulse change per 'a'/'d' keypress
+constexpr int MIN_PULSE_US = 920;     // Stock lower bound (~ -60 deg)
+constexpr int CENTER_PULSE_US = 1500; // Neutral center (0 deg)
+constexpr int MAX_PULSE_US = 1940;    // upper bound for claw lift (~ +60 deg)
+
+constexpr int JOG_STEP_US = 100;                // Pulse change per 'a'/'d' keypress
 constexpr unsigned long SLEW_INTERVAL_MS = 10; // Update period for smooth motion
-constexpr int SLEW_RATE_US = 15;               // Max microseconds moved per interval
+constexpr int SLEW_RATE_US = 100000;             // Max microseconds moved per interval
 
 Servo d645mw;
+Servo lift_top;
+Servo lift_bottom;
 
 int currentPulseUs = CENTER_PULSE_US;
 int targetPulseUs = CENTER_PULSE_US;
@@ -83,7 +88,10 @@ void updateServoMotion(unsigned long now) {
       );
     }
 
-    d645mw.writeMicroseconds(currentPulseUs);
+    lift_top.writeMicroseconds(currentPulseUs);
+    lift_bottom.writeMicroseconds(
+      2 * CENTER_PULSE_US - currentPulseUs
+    );
 
     Serial.print("Current: ");
     Serial.print(currentPulseUs);
@@ -93,12 +101,30 @@ void updateServoMotion(unsigned long now) {
 }
 
 void setup() {
-  // put your setup code here, to run once:
   Serial.begin(115200);
 
-  d645mw.attach(SERVO_PIN, MIN_PULSE_US, MAX_PULSE_US);
-  d645mw.writeMicroseconds(MAX_PULSE_US);
+  lift_top.attach(
+    LIFT_TOP,
+    MIN_PULSE_US,
+    MAX_PULSE_US
+  );
+
+  lift_bottom.attach(
+    LIFT_BOTTOM,
+    2 * CENTER_PULSE_US - MAX_PULSE_US,
+    2 * CENTER_PULSE_US - MIN_PULSE_US
+  );
+
+  currentPulseUs = CENTER_PULSE_US;
+  targetPulseUs = CENTER_PULSE_US;
+
+  lift_top.writeMicroseconds(currentPulseUs);
+  lift_bottom.writeMicroseconds(
+    2 * CENTER_PULSE_US - currentPulseUs
+  );
+
   delay(1000);
+  lastSlewTime = millis();
 }
 
 void loop() {
