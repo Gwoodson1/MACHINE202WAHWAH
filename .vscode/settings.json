@@ -1,0 +1,13 @@
+{
+    "[cpp]": {
+        "editor.defaultFormatter": "ms-vscode.cpptools",
+        "editor.formatOnSave": true,
+        "editor.tabSize": 2,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false
+    },
+    "files.associations": {
+        "*.ino": "cpp",
+        "*.h": "cpp"
+    }
+}
