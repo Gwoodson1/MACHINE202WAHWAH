@@ -54,20 +54,6 @@ void handleSerialInput() {
   }
 }
 
-// void updateServoMotion(unsigned long now) {
-//   if (now - lastSlewTime >= SLEW_INTERVAL_MS) {
-//     lastSlewTime = now;
-
-//     if (currentPulseUs < targetPulseUs) {
-//       currentPulseUs = min(currentPulseUs + SLEW_RATE_US, targetPulseUs);
-//       d645mw.writeMicroseconds(currentPulseUs);
-//     } else if (currentPulseUs > targetPulseUs) {
-//       currentPulseUs = max(currentPulseUs - SLEW_RATE_US, targetPulseUs);
-//       d645mw.writeMicroseconds(currentPulseUs);
-//     }
-//   }
-// }
-
 void updateServoMotion(unsigned long now) {
   if (now - lastSlewTime >= SLEW_INTERVAL_MS) {
     lastSlewTime = now;
@@ -131,21 +117,3 @@ void loop() {
   handleSerialInput();
   updateServoMotion(millis());
 }
-
-// void loop() {
-//   Serial.println("Moving to MIN (900 us)");
-//   d645mw.writeMicroseconds(MIN_PULSE_US);
-//   delay(2000);
-
-//   Serial.println("Moving to CENTER (1500 us)");
-//   d645mw.writeMicroseconds(CENTER_PULSE_US);
-//   delay(2000);
-
-//   Serial.println("Moving to MAX (2100 us)");
-//   d645mw.writeMicroseconds(MAX_PULSE_US);
-//   delay(2000);
-
-//   Serial.println("Moving to CENTER (1500 us)");
-//   d645mw.writeMicroseconds(CENTER_PULSE_US);
-//   delay(2000);
-// }
