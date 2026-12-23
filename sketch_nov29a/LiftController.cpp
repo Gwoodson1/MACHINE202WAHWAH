@@ -6,8 +6,8 @@ void LiftController::begin() {
   lift_bottom.attach(LIFT_BOTTOM, 2 * CENTER_PULSE_US - MAX_PULSE_US,
                      2 * CENTER_PULSE_US - MIN_PULSE_US);
 
-  currentPulseUs = CENTER_PULSE_US;
-  targetPulseUs = CENTER_PULSE_US;
+  currentPulseUs = MIN_PULSE_US;
+  targetPulseUs = MIN_PULSE_US;
 
   writeServoPositions();
 
@@ -41,6 +41,10 @@ void LiftController::handleSerialInput() {
 
       case '2':
         targetPulseUs = MAX_PULSE_US;
+        break;
+
+      case '3':
+        targetPulseUs = 1320;
         break;
 
       default:

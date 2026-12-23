@@ -9,19 +9,19 @@ void setup() {
   Serial.begin(115200);
   lift.begin();
 
-  test.begin();
+  // test.begin();
 
-  Serial.println("Starting motor test");
+  // Serial.println("Starting motor test");
 
-  test.enable();
-  delay(1000);
-  test.setSpeed(255);
-  delay(10000);
-  test.stop();
+  // test.enable();
+  // delay(1000);
+  // test.setSpeed(255);
+  // delay(10000);
+  // test.stop();
 
-  Serial.println("Motor test complete");
+  // Serial.println("Motor test complete");
 
-  test.disable();
+  // test.disable();
 }
 
 void loop() {
