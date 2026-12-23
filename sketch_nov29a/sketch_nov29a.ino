@@ -9,6 +9,7 @@ void setup() {
   Serial.begin(115200);
   lift.begin();
 
+  Serial1.begin(115200);
   // test.begin();
 
   // Serial.println("Starting motor test");
@@ -25,6 +26,10 @@ void setup() {
 }
 
 void loop() {
-  lift.handleSerialInput();
-  lift.update(millis());
+  // lift.handleSerialInput();
+  // lift.update(millis());
+
+  while (Serial1.available() > 0) {
+    Serial.write(Serial1.read());
+  }
 }

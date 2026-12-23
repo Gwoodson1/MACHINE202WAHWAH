@@ -3,6 +3,12 @@
 DriveController::DriveController(Motor& a, Motor& b, Motor& c) : motorA(a), motorB(b), motorC(c) {
 }
 
+void DriveController::begin() {
+  motorA.begin();
+  motorB.begin();
+  motorC.begin();
+}
+
 void DriveController::normalizeSpeeds(float& speedA, float& speedB, float& speedC) {
   float maxMagnitude = max(abs(speedA), max(abs(speedB), abs(speedC)));
 
@@ -69,4 +75,12 @@ void DriveController::rotate(float speed) {
 
 void DriveController::stop() {
   drive(0, 0, 0);
+}
+
+void DriveController::setMaxSpeed(float speed) {
+  maxSpeed = constrain(speed, 0.0f, 1.0f);
+}
+
+float DriveController::getMaxSpeed() const {
+  return maxSpeed;
 }

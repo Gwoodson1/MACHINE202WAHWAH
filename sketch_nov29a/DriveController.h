@@ -21,6 +21,8 @@ class DriveController {
  public:
   DriveController(Motor& a, Motor& b, Motor& c);
 
+  void begin();
+
   // Holonomic movement
   void drive(float x, float y, float rotation);
 

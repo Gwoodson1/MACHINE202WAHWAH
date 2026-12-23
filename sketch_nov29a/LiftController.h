@@ -15,15 +15,17 @@ class LiftController {
   static constexpr uint8_t LIFT_BOTTOM = 7;
 
   // custom min/max for claw bounds
-  static constexpr int MIN_PULSE_US = 900;
-  static constexpr int CENTER_PULSE_US = 1500;
+  // old one 900
+  static constexpr int MIN_PULSE_US = 920;
+  static constexpr int CENTER_PULSE_US = 1100;
   // old one 1940
-  static constexpr int MAX_PULSE_US = 1520;
+  // old one 1520
+  static constexpr int MAX_PULSE_US = 1400;
 
   // movement configs
   static constexpr int JOG_STEP_US = 10;
   static constexpr unsigned long SLEW_INTERVAL_MS = 10;
-  static constexpr int SLEW_RATE_US = 5;
+  static constexpr int SLEW_RATE_US = 1000;
 
   // Servo defs
   Servo lift_top;
