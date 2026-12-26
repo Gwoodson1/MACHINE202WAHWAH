@@ -45,6 +45,7 @@ void ControllerSender::update() {
     }
 
     sendPacket();
+    lastSent = now;
   }
 }
 

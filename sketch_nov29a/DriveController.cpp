@@ -7,6 +7,10 @@ void DriveController::begin() {
   motorA.begin();
   motorB.begin();
   motorC.begin();
+
+  motorA.enable();
+  motorB.enable();
+  motorC.enable();
 }
 
 void DriveController::normalizeSpeeds(float& speedA, float& speedB, float& speedC) {

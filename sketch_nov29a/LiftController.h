@@ -11,8 +11,8 @@ class LiftController {
 
  private:
   // pins
-  static constexpr uint8_t LIFT_TOP = 6;
-  static constexpr uint8_t LIFT_BOTTOM = 7;
+  static constexpr uint8_t LIFT_TOP = 8;
+  static constexpr uint8_t LIFT_BOTTOM = 9;
 
   // custom min/max for claw bounds
   // old one 900

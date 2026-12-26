@@ -77,7 +77,9 @@ bool ControllerReceiver::parsePacket() {
 }
 
 void ControllerReceiver::update() {
-  while (serial.available() > 0) {
+  int remaining = serial.available();
+
+  while (remaining-- > 0) {
     char c = serial.read();
 
     if (c == '\r') {
@@ -104,10 +106,6 @@ void ControllerReceiver::update() {
 
 bool ControllerReceiver::isConnected() const {
   return hasReceived && data.connected && (millis() - lastReceived <= timeout);
-}
-
-const ControllerPacket& ControllerReceiver::getData() const {
-  return data;
 }
 
 void ControllerReceiver::setTimeout(unsigned long milliseconds) {
