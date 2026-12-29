@@ -1,48 +1,55 @@
 #include "Motor.h"
 
-Motor::Motor(uint8_t rpwm, uint8_t lpwm, uint8_t r_en, uint8_t l_en)
-    : rpwm(rpwm), lpwm(lpwm), r_en(r_en), l_en(l_en) {
+Motor::Motor(uint8_t pwm, uint8_t dir) : pwm(pwm), dir(dir) {
 }
 
 void Motor::begin() {
-  digitalWrite(r_en, LOW);
-  digitalWrite(l_en, LOW);
+  digitalWrite(pwm, LOW);
+  digitalWrite(dir, HIGH);
 
-  pinMode(r_en, OUTPUT);
-  pinMode(l_en, OUTPUT);
-  pinMode(rpwm, OUTPUT);
-  pinMode(lpwm, OUTPUT);
+  pinMode(pwm, OUTPUT);
+  pinMode(dir, OUTPUT);
+
+  direction = HIGH;
 
   disable();
 }
 
 void Motor::setSpeed(int speed) {
+  if (!enabled) {
+    return;
+  }
+
   speed = constrain(speed, -255, 255);
 
-  if (speed > 0) {
-    analogWrite(lpwm, 0);
-    analogWrite(rpwm, speed);
-  } else if (speed < 0) {
-    analogWrite(rpwm, 0);
-    analogWrite(lpwm, -speed);
-  } else {
+  if (speed == 0) {
     stop();
+    return;
   }
+
+  bool newDirection = (speed > 0);
+
+  // Set PWM to zero before changing direction.
+  if (newDirection != direction) {
+    analogWrite(pwm, 0);
+
+    digitalWrite(dir, newDirection);
+    direction = newDirection;
+  }
+
+  analogWrite(pwm, abs(speed));
 }
 
 void Motor::stop() {
-  analogWrite(rpwm, 0);
-  analogWrite(lpwm, 0);
+  analogWrite(pwm, 0);
 }
 
 void Motor::enable() {
   stop();
-  digitalWrite(r_en, HIGH);
-  digitalWrite(l_en, HIGH);
+  enabled = true;
 }
 
 void Motor::disable() {
-  digitalWrite(r_en, LOW);
-  digitalWrite(l_en, LOW);
+  enabled = false;
   stop();
 }

@@ -9,5 +9,6 @@
     "files.associations": {
         "*.ino": "cpp",
         "*.h": "cpp"
-    }
+    },
+    "arduino.logLevel": "verbose"
 }

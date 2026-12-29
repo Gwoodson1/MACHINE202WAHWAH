@@ -4,13 +4,13 @@
 
 class Motor {
  private:
-  uint8_t rpwm;
-  uint8_t lpwm;
-  uint8_t r_en;
-  uint8_t l_en;
+  uint8_t pwm;
+  uint8_t dir;
+  bool direction = HIGH;
+  bool enabled = false;
 
  public:
-  Motor(uint8_t rpwm, uint8_t lpwm, uint8_t r_en, uint8_t l_en);
+  Motor(uint8_t pwm, uint8_t dir);
 
   void begin();
   void setSpeed(int speed);

@@ -5,9 +5,11 @@
 #include "ControllerReceiver.h"
 
 LiftController lift;
-Motor motorA{2, 3, 22, 23};
-Motor motorB{4, 5, 24, 25};
-Motor motorC{6, 7, 26, 27};
+
+// Motor(PWM, DIR)
+Motor motorA{2, 3};
+Motor motorB{4, 5};
+Motor motorC{6, 7};
 
 DriveController drivetrain{motorA, motorB, motorC};
 
@@ -18,6 +20,8 @@ void setup() {
   lift.begin();
 
   drivetrain.begin();
+
+  drivetrain.setMaxSpeed(0.3f);
 
   Serial1.begin(115200);
 }
