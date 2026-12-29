@@ -1,88 +1,45 @@
 #include "LiftController.h"
+#include "ControllerData.h"
 
 void LiftController::begin() {
   lift_top.attach(LIFT_TOP, MIN_PULSE_US, MAX_PULSE_US);
-
   lift_bottom.attach(LIFT_BOTTOM, 2 * CENTER_PULSE_US - MAX_PULSE_US,
                      2 * CENTER_PULSE_US - MIN_PULSE_US);
 
   currentPulseUs = MIN_PULSE_US;
-  targetPulseUs = MIN_PULSE_US;
-
+  direction = 0;
   writeServoPositions();
 
   delay(1000);
   lastSlewTime = millis();
 }
 
-void LiftController::handleSerialInput() {
-  while (Serial.available() > 0) {
-    char key = Serial.read();
-
-    switch (key) {
-      case 'a':
-      case 'A':
-        targetPulseUs = constrain(targetPulseUs - JOG_STEP_US, MIN_PULSE_US, MAX_PULSE_US);
-        break;
-
-      case 'd':
-      case 'D':
-        targetPulseUs = constrain(targetPulseUs + JOG_STEP_US, MIN_PULSE_US, MAX_PULSE_US);
-        break;
-
-      case 'c':
-      case 'C':
-        targetPulseUs = CENTER_PULSE_US;
-        break;
-
-      case '1':
-        targetPulseUs = MIN_PULSE_US;
-        break;
-
-      case '2':
-        targetPulseUs = MAX_PULSE_US;
-        break;
-
-      case '3':
-        targetPulseUs = 1320;
-        break;
-
-      default:
-        continue;
-    }
-
-    Serial.print("Target Pulse (us): ");
-    Serial.println(targetPulseUs);
-  }
+void LiftController::handleControllerInput(uint16_t buttons) {
+  const bool up = (buttons & TRIANGLE) != 0;
+  const bool down = (buttons & CROSS) != 0;
+  // Releasing both buttons or pressing both holds the current position.
+  direction = static_cast<int>(up) - static_cast<int>(down);
 }
 
 void LiftController::update(unsigned long now) {
   if (now - lastSlewTime < SLEW_INTERVAL_MS) {
     return;
   }
-
   lastSlewTime = now;
 
-  if (currentPulseUs == targetPulseUs) {
+  if (direction == 0) {
     return;
   }
 
-  if (currentPulseUs < targetPulseUs) {
-    currentPulseUs = min(currentPulseUs + SLEW_RATE_US, targetPulseUs);
-  } else {
-    currentPulseUs = max(currentPulseUs - SLEW_RATE_US, targetPulseUs);
+  const int nextPulseUs = constrain(currentPulseUs + direction * JOG_STEP_US,
+                                    MIN_PULSE_US, MAX_PULSE_US);
+  if (nextPulseUs != currentPulseUs) {
+    currentPulseUs = nextPulseUs;
+    writeServoPositions();
   }
-
-  writeServoPositions();
-
-  Serial.print("Current: ");
-  Serial.print(currentPulseUs);
-  Serial.print(" | Target: ");
-  Serial.println(targetPulseUs);
 }
 
 void LiftController::writeServoPositions() {
   lift_top.writeMicroseconds(currentPulseUs);
-
   lift_bottom.writeMicroseconds(2 * CENTER_PULSE_US - currentPulseUs);
 }

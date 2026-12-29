@@ -53,10 +53,19 @@ void RfidSensor::taskEntry(void* parameter) {
     static_cast<RfidSensor*>(parameter)->scanLoop();
 }
 
+void RfidSensor::requestScan() {
+    if (taskHandle == nullptr) {
+        Serial.println("NFC scan unavailable: PN532 is not ready.");
+        return;
+    }
+    xTaskNotifyGive(taskHandle);
+}
+
 void RfidSensor::scanLoop() {
     while (true) {
+        // Coalesce requests during a scan into at most one pending read.
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         scan();
-        vTaskDelay(pdMS_TO_TICKS(100));
     }
 }
 
@@ -69,23 +78,9 @@ void RfidSensor::scan() {
 
     // Adafruit's UID reader documents support for 4/7-byte UIDs.
     if (!found || (uidLength != 4 && uidLength != 7)) {
-        if (lastUidLength != 0 && ++missedScans >= 2) {
-            lastUidLength = 0;
-            missedScans = 0;
-            Serial.println("Tag no longer detected.");
-        }
+        Serial.println("No supported NFC tag detected.");
         return;
     }
-
-    missedScans = 0;
-
-    if (uidLength == lastUidLength &&
-        memcmp(uid, lastUid, uidLength) == 0) {
-        return;
-    }
-
-    memcpy(lastUid, uid, uidLength);
-    lastUidLength = uidLength;
     handleTag(uid, uidLength);
 }
 

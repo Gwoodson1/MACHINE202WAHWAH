@@ -10,14 +10,11 @@ class RfidSensor {
 public:
     explicit RfidSensor(uint8_t csPin = 5);
     bool begin();
+    void requestScan();
 
 private:
     Adafruit_PN532 nfc;
     TaskHandle_t taskHandle = nullptr;
-
-    uint8_t lastUid[10] = {};
-    uint8_t lastUidLength = 0;
-    uint8_t missedScans = 0;
 
     static void taskEntry(void* parameter);
     void scanLoop();

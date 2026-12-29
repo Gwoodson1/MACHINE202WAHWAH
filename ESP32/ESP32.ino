@@ -4,6 +4,7 @@
 
 ControllerSender sender(Serial2);
 RfidSensor rfid(5);
+bool r2WasPressed = false;
 
 void onConnectedController(ControllerPtr ctl) {
   Serial.println(ctl->getModelName() + " is connected!");
@@ -29,6 +30,12 @@ void loop() {
   BP32.update();
 
   sender.update();
+
+  const bool r2Pressed = sender.isR2Pressed();
+  if (r2Pressed && !r2WasPressed) {
+    rfid.requestScan();
+  }
+  r2WasPressed = r2Pressed;
 
   delay(1);
 }

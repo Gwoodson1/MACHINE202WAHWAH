@@ -1,10 +1,12 @@
 #include <Arduino.h>
 #include "LiftController.h"
+#include "ClawController.h"
 #include "Motor.h"
 #include "DriveController.h"
 #include "ControllerReceiver.h"
 
 LiftController lift;
+ClawController claw;
 
 // Motor(PWM, DIR)
 Motor motorA{2, 3};
@@ -18,6 +20,7 @@ ControllerReceiver receiver{Serial1};
 void setup() {
   Serial.begin(115200);
   lift.begin();
+  claw.begin();
 
   drivetrain.begin();
 
@@ -27,11 +30,13 @@ void setup() {
 }
 
 void loop() {
-  // lift.handleSerialInput();
-  // lift.update(millis());
-
   receiver.update();
   ControllerPacket data = receiver.getData();
+  // The receiver timeout also clears servo commands on a lost serial link.
+  const uint16_t buttons = receiver.isConnected() ? data.buttons : 0;
+  lift.handleControllerInput(buttons);
+  claw.handleControllerInput(buttons);
+  lift.update(millis());
 
   if (!receiver.isConnected()) {
     drivetrain.stop();

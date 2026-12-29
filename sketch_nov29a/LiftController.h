@@ -6,7 +6,7 @@
 class LiftController {
  public:
   void begin();
-  void handleSerialInput();
+  void handleControllerInput(uint16_t buttons);
   void update(unsigned long now);
 
  private:
@@ -14,7 +14,7 @@ class LiftController {
   static constexpr uint8_t LIFT_TOP = 8;
   static constexpr uint8_t LIFT_BOTTOM = 9;
 
-  // custom min/max for claw bounds
+  // Calibrated lift bounds. Increasing the pulse raises the lift.
   // old one 900
   static constexpr int MIN_PULSE_US = 920;
   static constexpr int CENTER_PULSE_US = 1100;
@@ -25,7 +25,6 @@ class LiftController {
   // movement configs
   static constexpr int JOG_STEP_US = 10;
   static constexpr unsigned long SLEW_INTERVAL_MS = 10;
-  static constexpr int SLEW_RATE_US = 1000;
 
   // Servo defs
   Servo lift_top;
@@ -33,7 +32,7 @@ class LiftController {
 
   // Start defaults
   int currentPulseUs = MIN_PULSE_US;
-  int targetPulseUs = MIN_PULSE_US;
+  int direction = 0;
   unsigned long lastSlewTime = 0;
 
   // helper
