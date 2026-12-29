@@ -1,7 +1,9 @@
 #include <Bluepad32.h>
 #include "ControllerSender.h"
+#include "RfidSensor.h"
 
 ControllerSender sender(Serial2);
+RfidSensor rfid(5);
 
 void onConnectedController(ControllerPtr ctl) {
   Serial.println(ctl->getModelName() + " is connected!");
@@ -19,6 +21,8 @@ void setup() {
   Serial2.begin(115200, SERIAL_8N1, -1, 17);
 
   BP32.setup(&onConnectedController, &onDisconnectedController);
+
+  rfid.begin();
 }
 
 void loop() {
