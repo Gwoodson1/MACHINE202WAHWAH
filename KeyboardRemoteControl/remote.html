@@ -1,0 +1,93 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>WAHWAH keyboard remote</title>
+<style>
+body{background:#102129;color:#eaf5f3;font:18px/1.6 system-ui;max-width:540px;margin:10vh auto;padding:20px}
+button,kbd{background:#acf2db;color:#102129;border:0;border-radius:6px;padding:5px 12px;font:bold 16px monospace}
+button{cursor:pointer;padding:14px}kbd{display:inline-block;width:64px;text-align:center;margin-right:14px}
+p{margin:10px 0}output{display:block;color:#acf2db;margin:20px 0}
+</style>
+<h1>WAHWAH keyboard remote</h1>
+<button id="connect">Connect via Bluetooth</button>
+<output id="status">Disconnected</output>
+<p><kbd>W / S</kbd>Forward / reverse</p>
+<p><kbd>A / D</kbd>Strafe left / right</p>
+<p><kbd>Q / E</kbd>Turn left / right</p>
+<p><kbd>R / F</kbd>Raise / lower lift</p>
+<p><kbd>C / O</kbd>Close / open claw</p>
+<p><kbd>X / ␣</kbd>Release all keys</p>
+<p>Keep this window focused. Release and press keys again after a stop.</p>
+<script>
+const service = 'fb425091-927f-4a91-ac29-ce29df316a61';
+const input = 'fb425092-927f-4a91-ac29-ce29df316a61';
+const button = document.querySelector('button');
+const statusLine = document.querySelector('output');
+const keys = new Set();
+let device, channel, busy = false, pending = false;
+
+function reset(message) {
+  channel = device = null;
+  keys.clear();
+  button.textContent = 'Connect via Bluetooth';
+  statusLine.textContent = message;
+}
+
+async function send() {
+  if (!channel) return;
+  if (busy) { pending = true; return; }
+  busy = true;
+  const target = channel;
+  const value = [...keys].join('');
+  statusLine.textContent = value ? 'Held · ' + value.toUpperCase() : 'Connected · idle';
+  try {
+    await target.writeValueWithResponse(new TextEncoder().encode(value || '-'));
+  } catch (error) {
+    if (target === channel) {
+      device.gatt.disconnect();
+      reset(error.message);
+    }
+  } finally {
+    busy = false;
+    if (pending) { pending = false; send(); }
+  }
+}
+
+button.onclick = async () => {
+  if (device) { device.gatt.disconnect(); reset('Disconnected'); return; }
+  button.disabled = true;
+  try {
+    device = await navigator.bluetooth.requestDevice({filters:[{services:[service]}]});
+    const selected = device;
+    selected.addEventListener('gattserverdisconnected', () => {
+      if (device === selected) reset('Disconnected');
+    }, {once:true});
+    const server = await selected.gatt.connect();
+    const remote = await server.getPrimaryService(service);
+    channel = await remote.getCharacteristic(input);
+    button.textContent = 'Disconnect';
+    send();
+  } catch (error) {
+    device?.gatt.disconnect();
+    reset(error.message);
+  } finally { button.disabled = false; button.blur(); }
+};
+function stop() { keys.clear(); send(); }
+window.addEventListener('blur', stop);
+document.addEventListener('visibilitychange', stop);
+window.addEventListener('keydown', event => {
+  if (!channel || document.hidden || event.metaKey || event.ctrlKey || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (key.length !== 1 || !'wasdqerfcox '.includes(key)) return;
+  event.preventDefault();
+  if (key === 'x' || key === ' ') return stop();
+  if (!event.repeat) { keys.add(key); send(); }
+});
+window.addEventListener('keyup', event => {
+  if (keys.delete(event.key.toLowerCase())) send();
+});
+setInterval(() => { if (keys.size && !busy) send(); }, 40);
+if (!navigator.bluetooth) {
+  button.disabled = true;
+  statusLine.textContent = 'Open this local file in Chrome with Bluetooth enabled.';
+}
+</script>

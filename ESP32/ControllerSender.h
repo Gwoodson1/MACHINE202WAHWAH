@@ -30,6 +30,7 @@ class ControllerSender {
   void removeController(ControllerPtr controller);
 
   bool isConnected() const;
+  bool isR1Pressed() const;
   bool isR2Pressed() const;
 
   void setDeadzone(float deadzone);

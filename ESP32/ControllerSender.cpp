@@ -71,6 +71,10 @@ void ControllerSender::setDeadzone(float deadzone) {
   this->deadzone = deadzone;
 }
 
+bool ControllerSender::isR1Pressed() const {
+  return isConnected() && (controller->buttons() & R1);
+}
+
 bool ControllerSender::isR2Pressed() const {
   // Bluepad32 exposes the PS4 R2 trigger as throttle (0..1023).
   return isConnected() &&

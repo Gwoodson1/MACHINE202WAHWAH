@@ -20,5 +20,4 @@ private:
     void scanLoop();
     void scan();
     void handleTag(const uint8_t* uid, uint8_t length);
-    void setLed(int index);
 };
