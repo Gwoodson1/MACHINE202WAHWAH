@@ -6,6 +6,38 @@ Repository for the code of the Machine Robot of the McGill Delegation for the 20
 
 Install the ESP32 Bluepad32 Libraries and Adafruit PN(wah)32 libraries.
 
+## WARNING
+
+If something is not moving when it's supposed to be moving, DISCONNECT POWER IMMEDIATELY.
+
+Touch buck converters to see if you can identify which ones are warm.
+
+> If the buck converters get too warm, they will blow. Not all electronics here are protected by fuses.
+
+## Keyboard controls over USB
+
+Upload `KeyboardControl/KeyboardControl.ino` to the Mega 2560 and open a
+serial terminal at **115200 baud**. Wait for the key guide. The sketch links
+directly to the motor, drive, lift, claw and controller data files in
+`sketch_nov29a`. Recompile and upload after editing those files.
+
+| Keys | Action |
+| --- | --- |
+| W / S | Drive forward / backward |
+| A / D | Strafe left / right |
+| Q / E | Turn left / right |
+| R / F | Raise / lower lift |
+| C / O | Close / open claw |
+| X or Space | Release all keys and stop driving |
+
+Each character presses its key for 150 ms. Use a terminal that sends
+individual keystrokes with auto-repeat to sustain motion. In Arduino Serial
+Monitor, send a short command like `wr` to drive forward and raise the lift
+together for one interval. Line endings are ignored. On release, the lift
+and claw hold position. The drive speed limit is 30%.
+
+No remote or ESP32 is needed. NFC reads run on the ESP32 and are excluded.
+
 ## PS4 controls
 
 Flash `ESP32/ESP32.ino` to the ESP32 and `sketch_nov29a/sketch_nov29a.ino`

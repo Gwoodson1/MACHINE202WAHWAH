@@ -6,18 +6,21 @@
 class LiftController {
  public:
   void begin();
+  void beginCentered();
   void handleControllerInput(uint16_t buttons);
   void update(unsigned long now);
+  int getCenter();
+  int topPulseUs() { return lift_top.readMicroseconds(); }
+  int bottomPulseUs() { return lift_bottom.readMicroseconds(); }
 
  private:
   // pins
   static constexpr uint8_t LIFT_TOP = 8;
   static constexpr uint8_t LIFT_BOTTOM = 9;
 
-  // Calibrated lift bounds. Increasing the pulse raises the lift.
+  // Servo calibration range. Lift travel runs from MIN (bottom) to MAX.
   // old one 900
   static constexpr int MIN_PULSE_US = 920;
-  static constexpr int CENTER_PULSE_US = 1100;
   // old one 1940
   // old one 1520
   static constexpr int MAX_PULSE_US = 1400;
@@ -36,5 +39,6 @@ class LiftController {
   unsigned long lastSlewTime = 0;
 
   // helper
+  void beginAtPulse(int pulseUs);
   void writeServoPositions();
 };

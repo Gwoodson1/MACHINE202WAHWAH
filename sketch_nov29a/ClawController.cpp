@@ -1,9 +1,9 @@
 #include "ClawController.h"
 #include "ControllerData.h"
 
-void ClawController::begin() {
+void ClawController::begin(int pulseUs) {
   servo.attach(CLAW_PIN);
-  currentPulseUs = OPEN_PULSE_US;
+  currentPulseUs = pulseUs;
   servo.writeMicroseconds(currentPulseUs);
 }
 
