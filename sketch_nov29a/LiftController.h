@@ -10,8 +10,14 @@ class LiftController {
   void handleControllerInput(uint16_t buttons);
   void update(unsigned long now);
   int getCenter();
-  int topPulseUs() { return lift_top.readMicroseconds(); }
-  int bottomPulseUs() { return lift_bottom.readMicroseconds(); }
+  int topPulseUs() {
+    return lift_top.readMicroseconds();
+  }
+  int bottomPulseUs() {
+    return lift_bottom.readMicroseconds();
+  }
+  void setDirection(int direction);
+  int getCurrentPulseUs() const;
 
  private:
   // pins

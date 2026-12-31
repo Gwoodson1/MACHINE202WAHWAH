@@ -5,6 +5,7 @@
 #include "Motor.h"
 #include "DriveController.h"
 #include "ControllerReceiver.h"
+#include "ThrowController.h"
 
 LiftController lift;
 CoinLiftController coinLift;
@@ -19,6 +20,8 @@ DriveController drivetrain{motorA, motorB, motorC};
 
 ControllerReceiver receiver{Serial1};
 
+ThrowController throwController(drivetrain, lift, claw);
+
 constexpr uint8_t LED_RED = 50;
 constexpr uint8_t LED_GREEN = 51;
 constexpr uint8_t LED_BLUE = 52;
@@ -27,6 +30,8 @@ constexpr uint8_t LED_ON = LED_OFF == LOW ? HIGH : LOW;
 constexpr unsigned long LED_INTERVAL_MS = 2000;
 unsigned long lastColorChange = 0;
 bool showingRed = true;
+
+bool wasThrowPressed = true;
 
 void setup() {
   digitalWrite(LED_RED, LED_ON);
@@ -51,26 +56,56 @@ void setup() {
 
 void loop() {
   receiver.update();
+
   ControllerPacket data = receiver.getData();
-  // The receiver timeout also clears servo commands on a lost serial link.
-  const uint16_t buttons = receiver.isConnected() ? data.buttons : 0;
-  lift.handleControllerInput(buttons);
+
+  const bool connected = receiver.isConnected();
+  const uint16_t buttons = connected ? data.buttons : 0;
+
+  const bool throwPressed = (buttons & L1) != 0;
+
+  if (!connected) {
+    if (throwController.isActive()) {
+      throwController.cancel();
+    }
+
+    drivetrain.stop();
+    lift.handleControllerInput(0);
+    wasThrowPressed = true;
+
+  } else {
+    // Rising-edge detection.
+    if (throwPressed && !wasThrowPressed) {
+      // Placeholder
+      throwController.start(255, 1100);
+    }
+
+    wasThrowPressed = throwPressed;
+
+    if (throwController.isActive()) {
+      throwController.update(millis());
+    } else {
+      // Normal manual control.
+      drivetrain.drive(data.x, data.y, data.rotation);
+      lift.handleControllerInput(buttons);
+      claw.handleControllerInput(buttons);
+    }
+  }
+
+  // The coin lift remains independently controlled.
   coinLift.handleControllerInput(buttons);
-  claw.handleControllerInput(buttons);
+
   const unsigned long now = millis();
+
   lift.update(now);
   coinLift.update(now);
 
+  // LED animation.
   if (now - lastColorChange >= LED_INTERVAL_MS) {
     lastColorChange = now;
     showingRed = !showingRed;
+
     digitalWrite(LED_RED, showingRed ? LED_ON : LED_OFF);
     digitalWrite(LED_BLUE, showingRed ? LED_OFF : LED_ON);
-  }
-
-  if (!receiver.isConnected()) {
-    drivetrain.stop();
-  } else {
-    drivetrain.drive(data.x, data.y, data.rotation);
   }
 }

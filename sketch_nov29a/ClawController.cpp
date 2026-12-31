@@ -14,9 +14,30 @@ void ClawController::handleControllerInput(uint16_t buttons) {
     return;
   }
 
-  const int pulseUs = close ? CLOSED_PULSE_US : OPEN_PULSE_US;
+  const int pulseUs = close ? currentPulseUs + 1 : currentPulseUs - 1;
   if (pulseUs != currentPulseUs) {
-    currentPulseUs = pulseUs;
+    currentPulseUs = constrain(pulseUs, OPEN_PULSE_US, CLOSED_PULSE_US);
     servo.writeMicroseconds(currentPulseUs);
   }
+
+  Serial.print("Current pulse: ");
+  Serial.println(currentPulseUs);
+}
+
+void ClawController::setPulseUs(int pulseUs) {
+  currentPulseUs = constrain(pulseUs, OPEN_PULSE_US, CLOSED_PULSE_US);
+
+  servo.writeMicroseconds(currentPulseUs);
+}
+
+void ClawController::open() {
+  setPulseUs(OPEN_PULSE_US);
+}
+
+void ClawController::close() {
+  setPulseUs(CLOSED_PULSE_US);
+}
+
+int ClawController::getCurrentPulseUs() const {
+  return currentPulseUs;
 }

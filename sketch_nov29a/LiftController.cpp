@@ -80,3 +80,11 @@ void LiftController::writeServoPositions() {
   lift_top.writeMicroseconds(currentPulseUs);
   lift_bottom.writeMicroseconds(2 * getCenter() - currentPulseUs);
 }
+
+void LiftController::setDirection(int direction) {
+  this->direction = constrain(direction, -1, 1);
+}
+
+int LiftController::getCurrentPulseUs() const {
+  return currentPulseUs;
+}

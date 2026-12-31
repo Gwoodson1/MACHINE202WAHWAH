@@ -29,8 +29,8 @@ void DriveController::setMotorSpeeds(float speedA, float speedB, float speedC) {
   float scale = 255.0f * maxSpeed;
 
   motorA.setSpeed(round(speedA * scale));
-  motorB.setSpeed(round(speedB * scale));
-  motorC.setSpeed(round(speedC * scale));
+  motorB.setSpeed(-round(speedB * scale));
+  motorC.setSpeed(-round(speedC * scale));
 }
 
 void DriveController::calculateWheelSpeeds(float x, float y, float rotation, float& speedA,
