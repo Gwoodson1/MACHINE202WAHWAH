@@ -1,11 +1,13 @@
 #include <Arduino.h>
 #include "LiftController.h"
+#include "CoinLiftController.h"
 #include "ClawController.h"
 #include "Motor.h"
 #include "DriveController.h"
 #include "ControllerReceiver.h"
 
 LiftController lift;
+CoinLiftController coinLift;
 ClawController claw;
 
 // Motor(PWM, DIR)
@@ -37,6 +39,7 @@ void setup() {
 
   Serial.begin(115200);
   lift.begin();
+  coinLift.begin();
   claw.begin();
 
   drivetrain.begin();
@@ -52,9 +55,11 @@ void loop() {
   // The receiver timeout also clears servo commands on a lost serial link.
   const uint16_t buttons = receiver.isConnected() ? data.buttons : 0;
   lift.handleControllerInput(buttons);
+  coinLift.handleControllerInput(buttons);
   claw.handleControllerInput(buttons);
   const unsigned long now = millis();
   lift.update(now);
+  coinLift.update(now);
 
   if (now - lastColorChange >= LED_INTERVAL_MS) {
     lastColorChange = now;

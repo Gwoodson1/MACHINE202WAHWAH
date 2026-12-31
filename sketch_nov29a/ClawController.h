@@ -5,7 +5,7 @@
 
 class ClawController {
  public:
-  void begin(int pulseUs = OPEN_PULSE_US);
+  void begin(int pulseUs = CLOSED_PULSE_US);
   void handleControllerInput(uint16_t buttons);
   int pulseUs() {
     return servo.readMicroseconds();
@@ -16,9 +16,10 @@ class ClawController {
   // calibrate
   // Open is extended
   // Closed is retracted
-  static constexpr int OPEN_PULSE_US = 1100;
-  static constexpr int CLOSED_PULSE_US = 1700;
+  // Open causes no twitches. Closed causes twitches.
+  static constexpr int OPEN_PULSE_US = 500;     // extended
+  static constexpr int CLOSED_PULSE_US = 1100;  // closed
 
   Servo servo;
-  int currentPulseUs = OPEN_PULSE_US;
+  int currentPulseUs = CLOSED_PULSE_US;
 };

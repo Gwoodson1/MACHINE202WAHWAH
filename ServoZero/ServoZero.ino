@@ -2,13 +2,16 @@
 // and the claw at its closed position before fitting the gears.
 #include "LiftController.h"
 #include "ClawController.h"
+#include "CoinLiftController.h"
 
 LiftController lift;
 ClawController claw;
+CoinLiftController coinLift;
 
 void setup() {
-  lift.begin();
+  lift.begin();      // Sart at zero position
   claw.begin(1100);  // Calibration pulse in microseconds.
+  coinLift.begin();  // Start at zero position.
 }
 
 void loop() {

@@ -2,7 +2,7 @@
 #include "ControllerData.h"
 
 void ClawController::begin(int pulseUs) {
-  servo.attach(CLAW_PIN);
+  servo.attach(CLAW_PIN, OPEN_PULSE_US, CLOSED_PULSE_US);
   currentPulseUs = pulseUs;
   servo.writeMicroseconds(currentPulseUs);
 }

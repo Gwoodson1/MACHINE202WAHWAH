@@ -20,7 +20,7 @@ Detaching the servos used in this design DOES NOT cut power. They will remain po
 
 Upload `KeyboardControl/KeyboardControl.ino` to the Mega 2560 and open a
 serial terminal at **115200 baud**. Wait for the key guide. The sketch links
-directly to the motor, drive, lift, claw and controller data files in
+directly to the motor, drive, lift, coin lift, claw and controller data files in
 `sketch_nov29a`. Recompile and upload after editing those files.
 
 | Keys | Action |
@@ -29,10 +29,14 @@ directly to the motor, drive, lift, claw and controller data files in
 | A / D | Strafe left / right |
 | Q / E | Turn left / right |
 | R / F | Raise / lower lift |
+| T / G | Extend / lower coin lift fully |
 | C / O | Close / open claw |
 | X or Space | Release all keys and stop driving |
 
-Each character presses its key for 150 ms. Use a terminal that sends
+The coin lift starts lowered. Tap T or G once to move to the selected
+endpoint. Press X or Space to stop and hold midway.
+
+Drive and main lift keys stay active for 150 ms. Use a terminal that sends
 individual keystrokes with auto-repeat to sustain motion. In Arduino Serial
 Monitor, send a short command like `wr` to drive forward and raise the lift
 together for one interval. Line endings are ignored. On release, the lift

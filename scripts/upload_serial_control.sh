@@ -1,0 +1,1 @@
+arduino-cli compile --fqbn arduino:avr:mega -p /dev/tty.usbmodem101 --upload ./KeyboardControl/KeyboardControl.ino
