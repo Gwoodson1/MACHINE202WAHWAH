@@ -3,7 +3,7 @@
 #include "StatusLed.h"
 
 namespace {
-const char* const TAG_UIDS[] = {"REPLACE_WITH_TAG_1_UID", "REPLACE_WITH_TAG_2_UID",
+const char* const TAG_UIDS[] = {"04:51:0D:3B:31:02:89", "REPLACE_WITH_TAG_2_UID",
                                 "REPLACE_WITH_TAG_3_UID"};
 }  // namespace
 

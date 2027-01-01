@@ -30,10 +30,11 @@ directly to the motor, drive, lift, coin lift, claw and controller data files in
 | Q / E | Turn left / right |
 | R / F | Raise / lower lift |
 | T / G | Extend / lower coin lift fully |
+| B | Return coin lift to its stable center position |
 | C / O | Close / open claw |
 | X or Space | Release all keys and stop driving |
 
-The coin lift starts lowered. Tap T or G once to move to the selected
+The coin lift starts at its stable center position (1100 µs). Tap T or G once to move to the selected
 endpoint. Press X or Space to stop and hold midway.
 
 Drive and main lift keys stay active for 150 ms. Use a terminal that sends
@@ -162,3 +163,18 @@ to enable the existing matching LED behavior on pins 25, 26, and 27.
 | GND   | GND   |
 | D21   | SDA   |
 | D22   | SCL	|
+
+### ESP32
+
+| ESP32	| ATmega2560 (Arduino Mega) |
+| ---   | ---                       |
+| GPIO 17 (TX2) |	Pin 19 (RX1) |
+| GND |	GND |
+
+### LED
+
+| Color  | Digital Pin |
+| ---    | ---         |
+| 🔴 Red | 25 |
+| 🟢 Green | 26 |
+| 🔵 Blue | 27 |

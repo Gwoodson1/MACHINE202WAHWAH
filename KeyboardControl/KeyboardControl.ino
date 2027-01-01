@@ -15,6 +15,26 @@ struct Key {
 };
 
 CoinLiftController coinLift;
+int pendingCoinSteps = 0;
+
+// Match the controller's 10 ms slew interval so each jog gets one 10 us step.
+void updateCoinLift(unsigned long now) {
+  static unsigned long lastUpdate = now;
+  if (now - lastUpdate < 10)
+    return;
+  lastUpdate = now;
+
+  if (pendingCoinSteps == 0) {
+    coinLift.update(now);
+    return;
+  }
+
+  const int step = pendingCoinSteps > 0 ? 1 : -1;
+  coinLift.handleControllerInput(step > 0 ? L2 : L1);
+  coinLift.update(now);
+  coinLift.handleControllerInput(0);
+  pendingCoinSteps -= step;
+}
 
 Key keys[] = {{'w', false, 0}, {'s', false, 0}, {'a', false, 0}, {'d', false, 0}, {'q', false, 0},
               {'e', false, 0}, {'r', false, 0}, {'f', false, 0}, {'c', false, 0}, {'o', false, 0}};
@@ -37,12 +57,24 @@ ControllerPacket readKeyboard(unsigned long now) {
     int ch = Serial.read();
     if (ch >= 'A' && ch <= 'Z')
       ch += 'a' - 'A';
+    if (ch == 'y' || ch == 'h') {
+      coinLift.handleControllerInput(0);
+      pendingCoinSteps = constrain(pendingCoinSteps + (ch == 'y' ? -1 : 1), -200, 200);
+      continue;
+    }
     // Keep moving to the selected endpoint after the serial key expires.
+    if (ch == 'b') {
+      pendingCoinSteps = 0;
+      coinLift.resetToCenter();
+      continue;
+    }
     if (ch == 't' || ch == 'g') {
+      pendingCoinSteps = 0;
       coinLift.handleControllerInput(ch == 't' ? L1 : L2);
       continue;
     }
     if (ch == ' ' || ch == 'x') {
+      pendingCoinSteps = 0;
       coinLift.handleControllerInput(0);
       for (auto& key : keys)
         key.down = false;
@@ -135,7 +167,7 @@ void setup() {
   Serial.println(F("W/S forward/back | A/D strafe | Q/E turn left/right"));
   Serial.println(F("R/F lift up/down | C/O close/open | X or space release all"));
   Serial.println(F("Movement keys last 150 ms. Repeat to hold."));
-  Serial.println(F("Tap T/G to extend/lower coin lift fully. X or space stops it."));
+  Serial.println(F("Coin lift: T/G extend/lower | Y/H -/+10 us | B center | X or space stop"));
   reportServoPulses();
 }
 
@@ -145,7 +177,7 @@ void loop() {
   lift.handleControllerInput(data.buttons);
   claw.handleControllerInput(data.buttons);
   lift.update(now);
-  coinLift.update(now);
+  updateCoinLift(now);
   drivetrain.drive(data.x, data.y, data.rotation);
   reportServoPulses();
 

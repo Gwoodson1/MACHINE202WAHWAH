@@ -9,7 +9,7 @@
  * @author Ed
  */
 int LiftController::getCenter() {
-  return round((MIN_PULSE_US + MAX_PULSE_US) / 2);
+  return (MIN_PULSE_US + MAX_PULSE_US + 1) / 2;
 }
 
 /**

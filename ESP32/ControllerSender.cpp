@@ -19,7 +19,7 @@ void ControllerSender::readController() {
   if (controller) {
     data.x = normalizeAxis(controller->axisX());
     data.y = normalizeAxis(controller->axisY());
-    data.rotation = normalizeAxis(controller->axisRX());
+    data.rotation = -normalizeAxis(controller->axisRX());
 
     data.dpad = controller->dpad();
     data.buttons = controller->buttons();

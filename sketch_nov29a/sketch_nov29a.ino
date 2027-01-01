@@ -49,7 +49,7 @@ void setup() {
 
   drivetrain.begin();
 
-  drivetrain.setMaxSpeed(0.3f);
+  drivetrain.setMaxSpeed(0.60f);
 
   Serial1.begin(115200);
 }

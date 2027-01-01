@@ -2,13 +2,15 @@
 #include "ControllerData.h"
 
 /**
- * Start the controller in it's lowered position. Used to center the
- * controller. Only call on centering scripts.
+ * Start the controller in it's centered poisition. Used to center the
+ * controller. Only call on centering scripts. This is import to ensure
+ * that the servo operating the lift does not overheat. This does not necessarily
+ * start the lift at its bottom position.
  *
  * @author Ed
  */
 void CoinLiftController::begin() {
-  beginAtPulse(LOWER_POSITION);
+  beginAtPulse(getCenter());
 }
 
 void CoinLiftController::beginAtPulse(int pulseUs) {
@@ -17,6 +19,12 @@ void CoinLiftController::beginAtPulse(int pulseUs) {
   direction = 0;
   writeServoPositions();
   lastSlewTime = millis();
+}
+
+void CoinLiftController::resetToCenter() {
+  direction = 0;
+  currentPulseUs = getCenter();
+  writeServoPositions();
 }
 
 void CoinLiftController::handleControllerInput(uint16_t buttons) {

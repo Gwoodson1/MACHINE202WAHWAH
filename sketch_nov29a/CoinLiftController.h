@@ -7,9 +7,12 @@ class CoinLiftController {
  public:
   void begin();
   void beginCentered();
+  void resetToCenter();
   void handleControllerInput(uint16_t buttons);
   void update(unsigned long now);
-  int getCenter();
+  int getCenter() {
+    return (LOWER_POSITION + UPPER_POSITION + 1) / 2;
+  }
   int pulseUs() const {
     return currentPulseUs;
   }
@@ -19,8 +22,10 @@ class CoinLiftController {
   static constexpr uint8_t CONVEYOR_LIFT = 11;
 
   // Raising the coin lift decreases the pulse width.
-  static constexpr int LOWER_POSITION = 2100;
-  static constexpr int UPPER_POSITION = 900;
+  static constexpr int LOWER_POSITION =
+      1900;  // This is the angle at which the servo is at the bottom of the lift. DO NOT make it
+             // go all the way to servo min. This is too much.
+  static constexpr int UPPER_POSITION = 500;  // This is the angle at which the servo is at its max.
 
   // movement configs
   static constexpr int JOG_STEP_US = 10;
