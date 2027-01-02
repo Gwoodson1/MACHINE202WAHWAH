@@ -2,5 +2,5 @@
 
 namespace Magnetometer {
 void begin();
-void scan();
+void update(bool connected, bool pressed);
 }

@@ -23,7 +23,7 @@ class ClawController {
   // Closed is retracted
   // Open causes no twitches. Closed causes twitches.
   static constexpr int OPEN_PULSE_US = 1000;    // extended
-  static constexpr int CLOSED_PULSE_US = 2000;  // closed
+  static constexpr int CLOSED_PULSE_US = 1850;  // closed
 
   Servo servo;
   int currentPulseUs = CLOSED_PULSE_US;

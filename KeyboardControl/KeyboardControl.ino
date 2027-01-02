@@ -30,9 +30,9 @@ void updateCoinLift(unsigned long now) {
   }
 
   const int step = pendingCoinSteps > 0 ? 1 : -1;
-  coinLift.handleControllerInput(step > 0 ? L2 : L1);
+  coinLift.setDirection(step);
   coinLift.update(now);
-  coinLift.handleControllerInput(0);
+  coinLift.setDirection(0);
   pendingCoinSteps -= step;
 }
 
@@ -58,8 +58,8 @@ ControllerPacket readKeyboard(unsigned long now) {
     if (ch >= 'A' && ch <= 'Z')
       ch += 'a' - 'A';
     if (ch == 'y' || ch == 'h') {
-      coinLift.handleControllerInput(0);
-      pendingCoinSteps = constrain(pendingCoinSteps + (ch == 'y' ? -1 : 1), -200, 200);
+      coinLift.setDirection(0);
+      pendingCoinSteps = constrain(pendingCoinSteps + (ch == 'y' ? 1 : -1), -200, 200);
       continue;
     }
     // Keep moving to the selected endpoint after the serial key expires.
@@ -70,12 +70,12 @@ ControllerPacket readKeyboard(unsigned long now) {
     }
     if (ch == 't' || ch == 'g') {
       pendingCoinSteps = 0;
-      coinLift.handleControllerInput(ch == 't' ? L1 : L2);
+      coinLift.setDirection(ch == 't' ? 1 : -1);
       continue;
     }
     if (ch == ' ' || ch == 'x') {
       pendingCoinSteps = 0;
-      coinLift.handleControllerInput(0);
+      coinLift.setDirection(0);
       for (auto& key : keys)
         key.down = false;
       continue;

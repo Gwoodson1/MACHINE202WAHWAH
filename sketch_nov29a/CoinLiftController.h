@@ -8,7 +8,7 @@ class CoinLiftController {
   void begin();
   void beginCentered();
   void resetToCenter();
-  void handleControllerInput(uint16_t buttons);
+  void setDirection(int value);  // +1 raises, -1 lowers, 0 holds.
   void update(unsigned long now);
   int getCenter() {
     return (LOWER_POSITION + UPPER_POSITION + 1) / 2;

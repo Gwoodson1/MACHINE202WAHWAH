@@ -1,5 +1,4 @@
 #include "CoinLiftController.h"
-#include "ControllerData.h"
 
 /**
  * Start the controller in it's centered poisition. Used to center the
@@ -27,10 +26,8 @@ void CoinLiftController::resetToCenter() {
   writeServoPositions();
 }
 
-void CoinLiftController::handleControllerInput(uint16_t buttons) {
-  const bool up = (buttons & L1) != 0;
-  const bool down = (buttons & L2) != 0;
-  direction = static_cast<int>(down) - static_cast<int>(up);
+void CoinLiftController::setDirection(int value) {
+  direction = constrain(value, -1, 1);
 }
 
 void CoinLiftController::update(unsigned long now) {
@@ -40,7 +37,7 @@ void CoinLiftController::update(unsigned long now) {
   lastSlewTime = now;
 
   const int nextPulseUs =
-      constrain(currentPulseUs + direction * JOG_STEP_US, UPPER_POSITION, LOWER_POSITION);
+      constrain(currentPulseUs - direction * JOG_STEP_US, UPPER_POSITION, LOWER_POSITION);
   if (nextPulseUs != currentPulseUs) {
     currentPulseUs = nextPulseUs;
     writeServoPositions();

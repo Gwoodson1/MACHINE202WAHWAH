@@ -19,9 +19,6 @@ void ClawController::handleControllerInput(uint16_t buttons) {
     currentPulseUs = constrain(pulseUs, OPEN_PULSE_US, CLOSED_PULSE_US);
     servo.writeMicroseconds(currentPulseUs);
   }
-
-  Serial.print("Current pulse: ");
-  Serial.println(currentPulseUs);
 }
 
 void ClawController::setPulseUs(int pulseUs) {

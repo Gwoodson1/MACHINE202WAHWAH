@@ -3,8 +3,8 @@
 #include "StatusLed.h"
 
 namespace {
-const char* const TAG_UIDS[] = {"04:51:0D:3B:31:02:89", "REPLACE_WITH_TAG_2_UID",
-                                "REPLACE_WITH_TAG_3_UID"};
+const char* const TAG_UIDS[] = {"04:23:C1:82:36:02:89", "04:03:7C:C8:35:02:89",
+                                "04:51:0D:3B:31:02:89"};  // Red, Green, Blue
 }  // namespace
 
 RfidSensor::RfidSensor(uint8_t csPin) : nfc(csPin, &SPI) {
@@ -56,6 +56,7 @@ void RfidSensor::taskEntry(void* parameter) {
 void RfidSensor::requestScan() {
   if (taskHandle == nullptr) {
     Serial.println("NFC scan unavailable: PN532 is not ready.");
+    StatusLed::blinkYellowThreeTimes();
     return;
   }
   xTaskNotifyGive(taskHandle);
@@ -78,6 +79,7 @@ void RfidSensor::scan() {
   // Adafruit's UID reader documents support for 4/7-byte UIDs.
   if (!found || (uidLength != 4 && uidLength != 7)) {
     Serial.println("No supported NFC tag detected.");
+    StatusLed::blinkYellowThreeTimes();
     return;
   }
   handleTag(uid, uidLength);
@@ -100,5 +102,6 @@ void RfidSensor::handleTag(const uint8_t* uid, uint8_t length) {
     }
   }
 
-  Serial.println("Unknown tag - LED unchanged.");
+  Serial.println("Unknown NFC tag.");
+  StatusLed::blinkYellowThreeTimes();
 }

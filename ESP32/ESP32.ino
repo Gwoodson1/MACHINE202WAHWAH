@@ -4,8 +4,6 @@
 #include "StatusLed.h"
 #include "Magnetometer.h"
 
-bool r1WasPressed = false;
-
 ControllerSender sender(Serial2);
 RfidSensor rfid(5);
 bool r2WasPressed = false;
@@ -31,6 +29,7 @@ void setup() {
 
   Serial.println("[Boot] Starting Bluepad32");
   BP32.setup(&onConnectedController, &onDisconnectedController);
+  StatusLed::update(sender.isConnected());
 
   Serial.println("[PN532] Starting reader initialization");
   if (rfid.begin()) {
@@ -42,12 +41,9 @@ void loop() {
   BP32.update();
 
   sender.update();
+  StatusLed::update(sender.isConnected());
 
-  const bool r1Pressed = sender.isR1Pressed();
-  if (r1Pressed && !r1WasPressed) {
-    Magnetometer::scan();
-  }
-  r1WasPressed = r1Pressed;
+  Magnetometer::update(sender.isConnected(), sender.isR1Pressed());
 
   const bool r2Pressed = sender.isR2Pressed();
   const int command = Serial.read();
